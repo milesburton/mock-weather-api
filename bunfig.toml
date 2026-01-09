@@ -1,0 +1,7 @@
+[install]
+# No dependencies to install yet
+
+[scripts]
+dev = "bun run index.ts"
+build = "bun build index.ts --outdir dist"
+start = "bun run index.ts"

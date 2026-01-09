@@ -1,0 +1,13 @@
+{
+  "$schema": "https://biomejs.dev/schemas/biome.json",
+  "organizeImports": true,
+  "formatter": {
+    "enabled": true
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true
+    }
+  }
+}
