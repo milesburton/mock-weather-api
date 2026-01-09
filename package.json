@@ -1,0 +1,21 @@
+{
+  "name": "homeweathermap",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "bun run index.ts",
+    "start": "bun run index.ts",
+    "build": "bun build index.ts --outdir dist",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "elysia": "^0.7.0",
+    "@elysiajs/swagger": "^0.7.0"
+  },
+  "devDependencies": {
+    "vitest": "^1.0.0",
+    "tailwindcss": "^3.0.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0"
+  }
+}

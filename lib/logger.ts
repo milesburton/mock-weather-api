@@ -1,8 +1,9 @@
-import type { Context } from 'elysia';
+import { Elysia } from 'elysia';
 
-export async function logRequests(ctx: Context, next: () => Promise<void>) {
-  const { method, path, query } = ctx;
-  const time = new Date().toISOString();
-  console.log(`[${time}] ${method} ${path} ${JSON.stringify(query)}`);
-  await next();
-}
+export const logRequests = () =>
+  (app: Elysia) =>
+    app.onRequest(({ request }) => {
+      const url = new URL(request.url);
+      const time = new Date().toISOString();
+      console.log(`[${time}] ${request.method} ${url.pathname} ${url.search}`);
+    });

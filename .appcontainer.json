@@ -1,0 +1,19 @@
+{
+  "name": "homeweathermap-app",
+  "image": "oven/bun:1.3",
+  "entry": "index.ts",
+  "runtime": "bun",
+  "port": 3000,
+  "env": {
+    "NODE_ENV": "production"
+  },
+  "build": "bun run build",
+  "static": "dist",
+  "mounts": [
+    {
+      "source": "./",
+      "target": "/app",
+      "type": "bind"
+    }
+  ]
+}

@@ -1,2 +1,17 @@
 # Local Netlify folder
 .netlify
+# Node modules
+node_modules/
+# Bun cache
+.bun/
+# Build output
+dist/
+# Local app container state
+.appcontainer-local/
+# Environment files
+.env
+# OS/Editor files
+*.log
+*.swp
+.DS_Store
+Thumbs.db
