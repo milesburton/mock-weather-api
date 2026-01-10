@@ -15,7 +15,7 @@
             "userGid": "automatic"
         }
     },
-    "postCreateCommand": "bun install && bun add anthropic && bun add -g @railway/cli && npm install -g @anthropic-ai/claude-code",
+    "postCreateCommand": "npm install -g @anthropic-ai/claude-code && bun add -g @railway/cli && bun install",
     "forwardPorts": [3000],
     "portsAttributes": {
         "3000": {

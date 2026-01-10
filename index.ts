@@ -11,8 +11,6 @@ const __dirname = import.meta.dir;
 
 const app = new Elysia()
   .use(logRequests())
-  .use(weatherRouter)
-  .use(claudeRouter)
   .use(swagger({
     path: '/swagger',
     documentation: {
@@ -23,6 +21,8 @@ const app = new Elysia()
       }
     }
   }))
+  .use(weatherRouter)
+  .use(claudeRouter)
   .use(staticPlugin({
     assets: path.join(__dirname, 'dist'),
     prefix: '/',
