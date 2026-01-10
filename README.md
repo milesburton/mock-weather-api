@@ -23,9 +23,21 @@ A local OpenWeatherMap API emulator for development and testing. Provides realis
 4. Start the UI dev server (optional): `bun run dev:ui`
 
 ### Building for Production
-1. Build the static UI: `bun run build`
-2. Preview the built UI: `bun run preview`
-3. The built files will be in the `dist/` folder, ready for Netlify deployment
+1. Build the UI: `bun run build`
+2. Start the full application: `bun run start` (builds UI and starts server on port 3000)
+
+### Deployment
+This is a full-stack application requiring a runtime environment. Deploy using:
+- **Docker**: `docker build -f .appcontainer/Dockerfile -t homeweathermap .`
+- **Container platforms**: Railway, Render, Fly.io, or any Docker/Node.js host
+- **NOT suitable for static hosting** (Netlify, Vercel static) - requires backend runtime
+
+### Development Scripts
+- `bun run dev` - Start API server (for backend development)
+- `bun run dev:ui` - Start Vite dev server (for UI development)
+- `bun run test` - Run tests
+- `bun run lint` - Lint code with Biome
+- `bun run format` - Format code with Biome
 
 ## Project Structure
 - `/api` — API route handlers

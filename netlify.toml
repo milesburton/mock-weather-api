@@ -1,20 +1,17 @@
-# example netlify.toml
-[build]
-  command = "bun run build"
-  publish = "dist"
+# NOTE: This project is a full-stack application with both API and UI
+# It requires a Node.js/Bun runtime to serve both the API endpoints and the UI
+#
+# Deployment options:
+# 1. Docker container (see Dockerfile and .appcontainer/Dockerfile)
+# 2. Platforms like Railway, Render, Fly.io, or any Docker/container host
+# 3. NOT suitable for static hosting (Netlify, Vercel static, etc.)
+#
+# To deploy as a container:
+# - Build UI: bun run build
+# - Start server: bun run start (builds UI and starts server on port 3000)
+# - Or use Docker: docker build -f .appcontainer/Dockerfile -t homeweathermap .
 
-
-  # Enable SPA redirect for React Router support
-  [[redirects]]
-    from = "/*"
-    to = "/index.html"
-    status = 200
-
-  ## (optional) Settings for Netlify Dev
-  ## https://github.com/netlify/cli/blob/main/docs/netlify-dev.md#project-detection
-  #[dev]
-  #  command = "yarn start" # Command to start your dev server
-  #  port = 3000 # Port that the dev server will be listening on
-  #  publish = "dist" # Folder with the static content for _redirect file
-
-  ## more info on configuring this file: https://ntl.fyi/file-based-build-config
+# This config is kept for reference but won't work on Netlify static hosting
+# [build]
+#   command = "bun run build"
+#   publish = "dist"
