@@ -19,7 +19,13 @@ A local OpenWeatherMap API emulator for development and testing. Provides realis
 ### Local Development
 1. Install [Bun](https://bun.sh/) and [Biome](https://biomejs.dev/)
 2. Run `bun install`
-3. Start the server: `bun run dev`
+3. Start the API server: `bun run dev`
+4. Start the UI dev server (optional): `bun run dev:ui`
+
+### Building for Production
+1. Build the static UI: `bun run build`
+2. Preview the built UI: `bun run preview`
+3. The built files will be in the `dist/` folder, ready for Netlify deployment
 
 ## Project Structure
 - `/api` — API route handlers

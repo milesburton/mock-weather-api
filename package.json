@@ -4,8 +4,11 @@
   "type": "module",
   "scripts": {
     "dev": "bun run index.ts",
+    "dev:ui": "vite",
     "start": "bun run index.ts",
-    "build": "bun build index.ts --outdir dist",
+    "build": "vite build",
+    "build:server": "bun build index.ts --outdir dist",
+    "preview": "vite preview",
     "test": "bun test"
   },
   "dependencies": {
@@ -16,9 +19,11 @@
   "devDependencies": {
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.2",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "tailwindcss": "^4.1.18",
+    "vite": "^7.3.1",
     "vitest": "^4.0.16"
   }
 }
