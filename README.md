@@ -28,37 +28,54 @@ A local OpenWeatherMap API emulator for development and testing. Provides realis
 
 ### Deployment
 
-#### Railway (Recommended)
+#### Docker (Recommended for Production)
 
-**Option A: Deploy via Web (Easiest)**
+**Local/Self-Hosted Docker:**
+```bash
+# Build the image
+docker build -t homeweathermap .
+
+# Run the container
+docker run -d -p 3000:3000 --name homeweathermap homeweathermap
+
+# Access at http://localhost:3000
+```
+
+**Docker Compose (for persistent deployment):**
+Create a `docker-compose.yml`:
+```yaml
+version: '3.8'
+services:
+  homeweathermap:
+    build: .
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+```
+
+Then run:
+```bash
+docker-compose up -d
+```
+
+#### Railway (Cloud Hosting - Trial/Testing Only)
+
+⚠️ **Note**: Railway offers a 30-day trial. For production use, consider self-hosting with Docker.
+
+**Option A: Deploy via Web**
 1. Go to [railway.app](https://railway.app) and sign in
 2. Click "New Project" → "Deploy from GitHub repo"
 3. Select this repository: `milesburton/home-weather-map`
 4. Railway will auto-detect the configuration and deploy
-5. Your app will be live at the generated Railway URL
 
-**Option B: Deploy via CLI (For Devs)**
+**Option B: Deploy via CLI**
 ```bash
-# Run the setup script (handles login and project linking)
-./railway-setup.sh
-
-# Deploy your app
-railway up
-
-# Open your deployment in browser
-railway open
+./railway-setup.sh  # Login and link project
+railway up          # Deploy
+railway open        # Open in browser
 ```
 
-The project includes `railway.toml` and `nixpacks.toml` for automatic deployment.
-The Railway CLI is pre-installed in the devcontainer.
-
-**What you'll get:**
-- Live API at `https://your-app.up.railway.app/`
-- Swagger UI at `https://your-app.up.railway.app/swagger`
-- Monitor dashboard at `https://your-app.up.railway.app/`
-
-#### Other Platforms
-- **Docker**: `docker build -f .appcontainer/Dockerfile -t homeweathermap .`
+#### Other Cloud Platforms
 - **Render, Fly.io**: Any container platform with Bun/Node.js support
 - **NOT suitable for static hosting** (Netlify, Vercel static) - requires backend runtime
 
