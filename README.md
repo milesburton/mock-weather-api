@@ -27,9 +27,24 @@ A local OpenWeatherMap API emulator for development and testing. Provides realis
 2. Start the full application: `bun run start` (builds UI and starts server on port 3000)
 
 ### Deployment
-This is a full-stack application requiring a runtime environment. Deploy using:
+
+#### Railway (Recommended)
+1. Go to [railway.app](https://railway.app) and sign in
+2. Click "New Project" → "Deploy from GitHub repo"
+3. Select this repository: `milesburton/home-weather-map`
+4. Railway will auto-detect the configuration and deploy
+5. Your app will be live at the generated Railway URL
+
+The project includes `railway.toml` and `nixpacks.toml` for automatic deployment.
+
+**What you'll get:**
+- Live API at `https://your-app.up.railway.app/`
+- Swagger UI at `https://your-app.up.railway.app/swagger`
+- Monitor dashboard at `https://your-app.up.railway.app/`
+
+#### Other Platforms
 - **Docker**: `docker build -f .appcontainer/Dockerfile -t homeweathermap .`
-- **Container platforms**: Railway, Render, Fly.io, or any Docker/Node.js host
+- **Render, Fly.io**: Any container platform with Bun/Node.js support
 - **NOT suitable for static hosting** (Netlify, Vercel static) - requires backend runtime
 
 ### Development Scripts
