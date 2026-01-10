@@ -29,13 +29,28 @@ A local OpenWeatherMap API emulator for development and testing. Provides realis
 ### Deployment
 
 #### Railway (Recommended)
+
+**Option A: Deploy via Web (Easiest)**
 1. Go to [railway.app](https://railway.app) and sign in
 2. Click "New Project" → "Deploy from GitHub repo"
 3. Select this repository: `milesburton/home-weather-map`
 4. Railway will auto-detect the configuration and deploy
 5. Your app will be live at the generated Railway URL
 
+**Option B: Deploy via CLI (For Devs)**
+```bash
+# Run the setup script (handles login and project linking)
+./railway-setup.sh
+
+# Deploy your app
+railway up
+
+# Open your deployment in browser
+railway open
+```
+
 The project includes `railway.toml` and `nixpacks.toml` for automatic deployment.
+The Railway CLI is pre-installed in the devcontainer.
 
 **What you'll get:**
 - Live API at `https://your-app.up.railway.app/`
