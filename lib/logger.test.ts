@@ -3,7 +3,7 @@ import { Elysia } from 'elysia';
 import { logRequests } from './logger';
 
 describe('logRequests', () => {
-  let consoleSpy: any;
+  let consoleSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -20,7 +20,7 @@ describe('logRequests', () => {
     expect(app).toBeDefined();
 
     // Make a test request to trigger logging
-    const response = await app.handle(
+    const _response = await app.handle(
       new Request('http://localhost/test?foo=bar', { method: 'POST' })
     );
 

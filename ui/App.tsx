@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 type Activity = {
   time: string;
@@ -32,12 +32,14 @@ export default function App() {
       <main className="max-w-2xl mx-auto mt-8 p-6 bg-white rounded-lg shadow">
         <div className="flex gap-4 mb-6">
           <button
+            type="button"
             className={`px-4 py-2 rounded-t ${tab === 'monitor' ? 'bg-blue-900 text-white' : 'bg-gray-200 text-gray-700'}`}
             onClick={() => setTab('monitor')}
           >
             Monitor
           </button>
           <button
+            type="button"
             className={`px-4 py-2 rounded-t ${tab === 'swagger' ? 'bg-blue-900 text-white' : 'bg-gray-200 text-gray-700'}`}
             onClick={() => setTab('swagger')}
           >
@@ -61,8 +63,8 @@ export default function App() {
                     </tr>
                   </thead>
                   <tbody>
-                    {activity.slice().reverse().map((a, i) => (
-                      <tr key={i}>
+                    {activity.slice().reverse().map((a) => (
+                      <tr key={a.time + a.path}>
                         <td>{a.time.split('T')[1].replace('Z','')}</td>
                         <td className="font-bold">{a.method}</td>
                         <td>{a.path}</td>

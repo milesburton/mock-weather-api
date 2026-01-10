@@ -1,4 +1,4 @@
-import { Elysia } from 'elysia';
+import type { Elysia } from 'elysia';
 
 // In-memory activity log
 const activityLog: Array<{
