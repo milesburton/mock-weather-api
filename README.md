@@ -1,5 +1,8 @@
 # homeweathermap
 
+![Tests](https://github.com/milesburton/home-weather-map/workflows/Tests/badge.svg)
+![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)
+
 A local OpenWeatherMap API emulator for development and testing. Provides realistic weather data, request logging, and a real-time monitoring UI.
 
 ## Features
@@ -9,6 +12,7 @@ A local OpenWeatherMap API emulator for development and testing. Provides realis
 - Simple UI for real-time activity monitoring
 - Bun + TypeScript + Biome
 - Dev container and Docker support
+- **100% test coverage with automated CI**
 
 ## Getting Started
 
@@ -30,56 +34,60 @@ A local OpenWeatherMap API emulator for development and testing. Provides realis
 
 ### Deployment
 
-#### Docker (Recommended for Production)
+#### Self-Hosted with Auto-Updates (Recommended)
+
+Deploy to your own server with automatic updates from GitHub:
+
+```bash
+# Quick deployment (pulls latest code and rebuilds without cache)
+./deploy.sh
+
+# Set up automatic hourly updates (optional)
+sudo cp homeweathermap-update.service /etc/systemd/system/
+sudo cp homeweathermap-update.timer /etc/systemd/system/
+sudo systemctl enable --now homeweathermap-update.timer
+```
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed self-hosting instructions.
+
+#### Docker (Manual Deployment)
 
 **Local/Self-Hosted Docker:**
 ```bash
-# Build the image
-docker build -t homeweathermap .
+# Build the image (no cache to ensure fresh binaries)
+docker build --no-cache -t homeweathermap .
 
 # Run the container
-docker run -d -p 3000:3000 --name homeweathermap homeweathermap
+docker run -d \
+  -p 3000:3000 \
+  -e CLAUDE_API_KEY="your-api-key" \
+  --name homeweathermap \
+  --restart unless-stopped \
+  homeweathermap
 
 # Access at http://localhost:3000
 ```
 
-**Docker Compose (for persistent deployment):**
+**Docker Compose:**
 Create a `docker-compose.yml`:
 ```yaml
 version: '3.8'
 services:
   homeweathermap:
-    build: .
+    build:
+      context: .
+      args:
+        - no-cache
     ports:
       - "3000:3000"
+    environment:
+      - CLAUDE_API_KEY=${CLAUDE_API_KEY}
     restart: unless-stopped
 ```
 
 Then run:
 ```bash
 docker-compose up -d
-```
-
-
-#### Railway (Cloud Hosting)
-
-**Pricing**: Railway offers $5/month credit on the Hobby plan, which is sufficient for this lightweight API.
-
-
-**Option A: Deploy via Web**
-1. Go to [railway.app](https://railway.app) and sign in
-2. Click "New Project" → "Deploy from GitHub repo"
-3. Select this repository: `milesburton/home-weather-map`
-4. Railway will auto-detect the configuration and deploy
-5. **Set the environment variable `CLAUDE_API_KEY` in the Railway dashboard** (Project → Variables)
-
-
-**Option B: Deploy via CLI**
-```bash
-./railway-setup.sh  # Login and link project
-railway up          # Deploy
-railway open        # Open in browser
-# Set CLAUDE_API_KEY in Railway dashboard (or use `railway variables set`)
 ```
 ## Claude API Usage
 
@@ -110,9 +118,23 @@ You must set the `CLAUDE_API_KEY` environment variable for Claude API access.
 ### Development Scripts
 - `bun run dev` - Start API server (for backend development)
 - `bun run dev:ui` - Start Vite dev server (for UI development)
-- `bun run test` - Run tests
+- `bun run test` - Run tests with 100% coverage enforcement
+- `bun run test --coverage` - Run tests and show coverage report
 - `bun run lint` - Lint code with Biome
 - `bun run format` - Format code with Biome
+
+### Testing & CI
+
+This project maintains **100% test coverage** with automated testing via GitHub Actions:
+- All tests run automatically on every push and pull request
+- Coverage is enforced at 100% - builds fail if coverage drops
+- See [.github/workflows/test.yml](.github/workflows/test.yml) for CI configuration
+
+Run tests locally:
+```bash
+bun test                # Run all tests
+bun test --coverage     # Show coverage report
+```
 
 ## Project Structure
 - `/api` — API route handlers

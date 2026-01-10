@@ -1,0 +1,16 @@
+[Unit]
+Description=Home Weather Map Auto-Update Service
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/opt/home-weather-map
+Environment="CLAUDE_API_KEY=your_api_key_here"
+ExecStart=/opt/home-weather-map/deploy.sh
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
