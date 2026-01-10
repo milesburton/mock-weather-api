@@ -58,9 +58,9 @@ Then run:
 docker-compose up -d
 ```
 
-#### Railway (Cloud Hosting - Trial/Testing Only)
+#### Railway (Cloud Hosting)
 
-⚠️ **Note**: Railway offers a 30-day trial. For production use, consider self-hosting with Docker.
+**Pricing**: Railway offers $5/month credit on the Hobby plan, which is sufficient for this lightweight API.
 
 **Option A: Deploy via Web**
 1. Go to [railway.app](https://railway.app) and sign in
