@@ -6,7 +6,7 @@ COPY package.json bun.lock* ./
 RUN bun install
 
 COPY . .
-RUN bun run build
+RUN bun run build:ui
 
 EXPOSE 3000
 

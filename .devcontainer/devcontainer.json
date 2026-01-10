@@ -15,7 +15,7 @@
             "userGid": "automatic"
         }
     },
-    "postCreateCommand": "bun install && bun add -g @railway/cli",
+    "postCreateCommand": "bun install && bun add anthropic && bun add -g @railway/cli && npm install -g @anthropic-ai/claude-code",
     "forwardPorts": [3000],
     "portsAttributes": {
         "3000": {
@@ -36,7 +36,9 @@
                 "GitHub.copilot",
                 "GitHub.copilot-chat",
                 "AmazonWebServices.aws-toolkit-vscode",
-                "ClaudeAI.claude-vscode"
+                "ClaudeAI.claude-vscode",
+                "github.vscode-github-actions",
+                "cschleiden.vscode-github-actions"
             ]
         }
     },

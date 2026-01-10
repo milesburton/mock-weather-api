@@ -3,6 +3,7 @@ import { Elysia } from 'elysia';
 import { swagger } from '@elysiajs/swagger';
 import { staticPlugin } from '@elysiajs/static';
 import { weatherRouter } from './api/weather';
+import { claudeRouter } from './api/claude';
 import { logRequests } from './lib/logger';
 import path from 'node:path';
 
@@ -11,6 +12,7 @@ const __dirname = import.meta.dir;
 const app = new Elysia()
   .use(logRequests())
   .use(weatherRouter)
+  .use(claudeRouter)
   .use(swagger({
     path: '/swagger',
     documentation: {
