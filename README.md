@@ -2,6 +2,10 @@
 
 ![Tests](https://github.com/milesburton/home-weather-map/workflows/Tests/badge.svg)
 ![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)
+![Bun](https://img.shields.io/badge/bun-%23000000.svg?style=flat&logo=bun&logoColor=white)
+![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=flat&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/react-%2320232a.svg?style=flat&logo=react&logoColor=%2361DAFB)
+![License](https://img.shields.io/badge/license-Private-red)
 
 A local OpenWeatherMap API emulator for development and testing. Provides realistic weather data, request logging, and a real-time monitoring UI.
 
