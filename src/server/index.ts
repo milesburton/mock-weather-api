@@ -25,10 +25,15 @@ const app = new Elysia()
     path: '/swagger',
     documentation: {
       info: {
-        title: 'Home Weather Map API',
+        title: 'Mock Weather API',
         version: '1.0.0',
-        description: 'OpenWeatherMap-compatible API for local device testing.'
-      }
+        description: 'Multi-protocol weather API supporting OpenWeatherMap and QWeather (HeWeather) formats for local device testing.'
+      },
+      tags: [
+        { name: 'OpenWeatherMap', description: 'OpenWeatherMap API v2.5 endpoints' },
+        { name: 'QWeather', description: 'QWeather (HeWeather) API v7 endpoints' },
+        { name: 'System', description: 'System and monitoring endpoints' }
+      ]
     }
   }))
   .use(weatherRouter)
@@ -40,7 +45,7 @@ const app = new Elysia()
 (async () => {
   const port = process.env.PORT || 3001;
   await app.listen({ port: Number(port), hostname: '0.0.0.0' });
-  console.log(`homeweathermap API running on http://0.0.0.0:${port}`);
+  console.log(`mock-weather-api API running on http://0.0.0.0:${port}`);
   setTimeout(() => {
     console.log('Server still running after 5 seconds.');
   }, 5000);

@@ -10,7 +10,7 @@ const activityLog: Array<{
 }> = [];
 const MAX_LOG = 100;
 
-const EXCLUDED_PATHS = ['/api/activity', '/', '/assets', '/swagger'];
+const EXCLUDED_PATHS = ['/api/activity', '/api/version', '/', '/assets', '/swagger'];
 
 const shouldLog = (pathname: string): boolean => {
   return !EXCLUDED_PATHS.some(p => pathname === p || pathname.startsWith(`${p}/`));
@@ -28,7 +28,11 @@ export const logRequests = () =>
         for (const [key, value] of request.headers) {
           headers[key] = value;
         }
-        const ip = server?.requestIP(request)?.address || headers['x-forwarded-for'] || 'unknown';
+        // Check X-Forwarded-For first (for nginx proxy), then X-Real-IP, then server IP
+        const ip = headers['x-forwarded-for']?.split(',')[0]?.trim() ||
+                   headers['x-real-ip'] ||
+                   server?.requestIP(request)?.address ||
+                   'unknown';
         const entry = {
           time,
           method: request.method,

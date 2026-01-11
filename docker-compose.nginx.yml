@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  nginx-ssl:
+    image: nginx:alpine
+    container_name: nginx-ssl-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /tmp/selfsigned.crt:/etc/nginx/ssl/selfsigned.crt:ro
+      - /tmp/selfsigned.key:/etc/nginx/ssl/selfsigned.key:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - mockweatherapi_default
+    depends_on:
+      - mockweatherapi
+
+  mockweatherapi:
+    extends:
+      file: docker-compose.yml
+      service: mockweatherapi
+
+networks:
+  mockweatherapi_default:
+    external: true

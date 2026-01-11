@@ -89,4 +89,29 @@ describe('weatherRouter', () => {
     expect(data.weather[0]).toHaveProperty('description');
     expect(data.weather[0]).toHaveProperty('main');
   });
+
+  it('should return weather data for city ID', async () => {
+    const response = await app.handle(
+      new Request('http://localhost/data/2.5/weather?id=2643743')
+    );
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data).toHaveProperty('coord');
+    expect(data).toHaveProperty('main');
+    expect(data).toHaveProperty('weather');
+    expect(data.id).toBe(2643743);
+    expect(data.name).toBe('City 2643743');
+  });
+
+  it('should accept appid, units, and lang parameters', async () => {
+    const response = await app.handle(
+      new Request('http://localhost/data/2.5/weather?id=2643743&appid=6f5a19c1cd92133ec6debc4730c4450b&units=metric&lang=zh_cn')
+    );
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data).toHaveProperty('cod');
+    expect(data.cod).toBe(200);
+  });
 });

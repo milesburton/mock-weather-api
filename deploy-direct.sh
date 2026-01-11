@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Direct deployment script for Home Weather Map
+# Direct deployment script for Mock Weather API
 # Deploys from dev environment to remote server via SSH
 
 set -e
@@ -18,12 +18,12 @@ fi
 
 # Use environment variables
 TARGET="${DEPLOY_TARGET}"
-APP_NAME="homeweathermap"
-REMOTE_DEPLOY_DIR="${DEPLOY_DIR:-homeweathermap}"
+APP_NAME="mockweatherapi"
+REMOTE_DEPLOY_DIR="${DEPLOY_DIR:-mockweatherapi}"
 DEPLOY_PORT="${DEPLOY_PORT:-3002}"
 SSH_KEY="${DEPLOY_SSH_KEY:-/root/.ssh/id_rsa}"
 
-echo "🚀 Deploying Home Weather Map to ${TARGET}..."
+echo "🚀 Deploying Mock Weather API to ${TARGET}..."
 
 # Get git commit hash
 GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
@@ -74,5 +74,5 @@ for i in {1..5}; do
 done
 
 echo "⚠️  Warning: Server may not be responding correctly (last status: HTTP $HTTP_CODE)"
-echo "📋 Check logs with: ssh ${TARGET} 'docker logs homeweathermap'"
+echo "📋 Check logs with: ssh ${TARGET} 'docker logs mockweatherapi'"
 exit 1
