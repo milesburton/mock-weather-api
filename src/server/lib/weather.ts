@@ -47,6 +47,18 @@ export function generateQWeatherNow(query: Record<string, string | undefined>) {
 
 export function generateQWeather3d(query: Record<string, string | undefined>) {
   // Generate QWeather API v7 3-day forecast response
+  const now = new Date();
+
+  // Format timestamp with timezone offset like real QWeather API
+  const formatWithTimezone = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}+08:00`;
+  };
+
   const daily = [];
 
   for (let i = 0; i < 3; i++) {
@@ -88,11 +100,11 @@ export function generateQWeather3d(query: Record<string, string | undefined>) {
 
   return {
     code: "200",
-    updateTime: new Date().toISOString(),
+    updateTime: formatWithTimezone(now),
     fxLink: `http://hfx.link/${query.location || '101010100'}`,
     daily,
     refer: {
-      sources: ["QWeather"],
+      sources: ["QWeather", "NMC", "ECMWF"],
       license: ["QWeather Developers License"]
     }
   };

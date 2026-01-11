@@ -13,9 +13,23 @@ const distDir = path.join(rootDir, 'dist');
 const getVersion = async () => {
   try {
     const versionFile = await Bun.file(path.join(rootDir, 'version.json')).json();
-    return versionFile;
+    return {
+      ...versionFile,
+      serverTime: new Date().toISOString(),
+      uptime: process.uptime(),
+      runtime: 'bun',
+      runtimeVersion: Bun.version
+    };
   } catch {
-    return { version: '1.0.0', commit: 'unknown', buildTime: new Date().toISOString() };
+    return {
+      version: '1.0.0',
+      commit: 'unknown',
+      buildTime: new Date().toISOString(),
+      serverTime: new Date().toISOString(),
+      uptime: process.uptime(),
+      runtime: 'bun',
+      runtimeVersion: Bun.version
+    };
   }
 };
 
