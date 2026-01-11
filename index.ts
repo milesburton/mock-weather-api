@@ -1,13 +1,12 @@
 
 import { Elysia } from 'elysia';
 import { swagger } from '@elysiajs/swagger';
-import { staticPlugin } from '@elysiajs/static';
 import { weatherRouter } from './api/weather';
-import { claudeRouter } from './api/claude';
 import { logRequests } from './lib/logger';
 import path from 'node:path';
 
 const __dirname = import.meta.dir;
+const distDir = path.join(__dirname, 'dist');
 
 const app = new Elysia()
   .use(logRequests())
@@ -22,16 +21,12 @@ const app = new Elysia()
     }
   }))
   .use(weatherRouter)
-  .use(claudeRouter)
-  .use(staticPlugin({
-    assets: path.join(__dirname, 'dist'),
-    prefix: '/',
-    alwaysStatic: false
-  }));
+  .get('/', () => Bun.file(path.join(distDir, 'index.html')))
+  .get('/assets/*', ({ params }) => Bun.file(path.join(distDir, 'assets', params['*'])));
 
 
 (async () => {
-  const port = process.env.PORT || 3000;
+  const port = process.env.PORT || 3001;
   await app.listen({ port: Number(port), hostname: '0.0.0.0' });
   console.log(`homeweathermap API running on http://0.0.0.0:${port}`);
   setTimeout(() => {

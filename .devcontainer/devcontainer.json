@@ -16,9 +16,9 @@
         }
     },
     "postCreateCommand": "npm install -g @anthropic-ai/claude-code && bun add -g @railway/cli && bun install",
-    "forwardPorts": [3000],
+    "forwardPorts": [3001],
     "portsAttributes": {
-        "3000": {
+        "3001": {
             "label": "Home Weather Map API",
             "onAutoForward": "notify"
         }
@@ -44,6 +44,7 @@
     },
     "mounts": [
         "source=${localEnv:USERPROFILE}/.ssh,target=/root/.ssh,type=bind,consistency=cached",
-        "source=${localEnv:HOME}/.ssh,target=/root/.ssh,type=bind,consistency=cached"
+        "source=${localEnv:HOME}/.ssh,target=/root/.ssh,type=bind,consistency=cached",
+        "source=vscode-server-data,target=/root/.vscode-server,type=volume"
     ]
 }

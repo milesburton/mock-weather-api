@@ -10,6 +10,8 @@ dist/
 .appcontainer-local/
 # Environment files
 .env
+# Claude Code local settings
+.claude/
 # OS/Editor files
 *.log
 *.swp

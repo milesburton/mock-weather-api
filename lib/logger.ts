@@ -1,28 +1,44 @@
 import type { Elysia } from 'elysia';
 
-// In-memory activity log
 const activityLog: Array<{
   time: string;
   method: string;
   path: string;
   search: string;
+  headers: Record<string, string>;
+  ip: string;
 }> = [];
 const MAX_LOG = 100;
+
+const EXCLUDED_PATHS = ['/api/activity', '/', '/assets', '/swagger'];
+
+const shouldLog = (pathname: string): boolean => {
+  return !EXCLUDED_PATHS.some(p => pathname === p || pathname.startsWith(`${p}/`));
+};
 
 export const logRequests = () =>
   (app: Elysia) =>
     app
-      .onRequest(({ request }) => {
+      .onRequest(({ request, server }) => {
         const url = new URL(request.url);
+        if (!shouldLog(url.pathname)) return;
+
         const time = new Date().toISOString();
+        const headers: Record<string, string> = {};
+        for (const [key, value] of request.headers) {
+          headers[key] = value;
+        }
+        const ip = server?.requestIP(request)?.address || headers['x-forwarded-for'] || 'unknown';
         const entry = {
           time,
           method: request.method,
           path: url.pathname,
-          search: url.search
+          search: url.search,
+          headers,
+          ip
         };
         activityLog.push(entry);
         if (activityLog.length > MAX_LOG) activityLog.shift();
-        console.log(`[${time}] ${request.method} ${url.pathname} ${url.search}`);
+        console.log(`[${time}] ${ip} ${request.method} ${url.pathname} ${url.search}`);
       })
       .get('/api/activity', () => activityLog);
