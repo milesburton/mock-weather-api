@@ -3,8 +3,9 @@
 ## Device Information
 - **Model**: 56dz.com (伍陆电子) Chinese Weather Clock
 - **IP Address**: 192.168.1.130
-- **Firmware**: Unknown version (pre-installed Chinese firmware)
+- **Firmware**: Likely based on "ESP8266 Mini TV / Desktop Weather Clock" projects
 - **Hardware**: ESP8266-based weather display
+- **Probable Source**: Variation of S-S-X Weather Clock or Luo Xiaobin (罗小彬) firmware from Bilibili Maker community
 
 ## Bug Description
 
@@ -110,23 +111,79 @@ location /v7/weather/3d {
 
 This keeps the device stable but displays "service unavailable" on the screen.
 
+## Likely Root Cause (Based on Similar Projects)
+
+Based on analysis of similar ESP8266 weather clock projects from the Chinese maker community, the crash likely occurs in the JSON parsing code:
+
+```cpp
+// Typical parsing pattern in these projects (CRASH POINT):
+void parseNowWeather(String payload) {
+  DynamicJsonDocument doc(2048);
+  deserializeJson(doc, payload);
+
+  // NULL pointer dereference if fields are missing or parsing fails
+  weather_now_temp = doc["now"]["temp"].as<String>();
+  weather_now_text = doc["now"]["text"].as<String>();
+  weather_now_icon = doc["now"]["icon"].as<String>();
+
+  // Subsequent operations (display update, icon loading) can also crash
+}
+```
+
+### Potential Failure Points:
+
+1. **NULL Pointer Dereference**: Code accesses JSON fields without null checks. If `doc["now"]` returns null, calling `.as<String>()` crashes.
+
+2. **Heap Exhaustion**: The `DynamicJsonDocument` or `String` operations may fail memory allocation on the ESP8266's limited RAM (~80KB total, much less available).
+
+3. **Icon File Lookup**: After parsing, code may try to load a `.bmp` icon file from SPIFFS using the icon code (e.g., "101"). If the file doesn't exist or SPIFFS is corrupted, it crashes.
+
+4. **Display Buffer Overflow**: Rendering the weather data to the TFT display may overflow buffers if strings are longer than expected.
+
+## Source Code References
+
+The firmware is likely based on one of these open-source projects:
+
+- **Gitee**: Search for "S-S-X/ESP8266_Weather_Station"
+- **GitHub**: Search for "LuoXiaobin/ESP8266_MiniTV"
+- **Key Files**: Usually `Weather.ino` or `Network.cpp`
+
+These projects typically use:
+- **ArduinoJson** library for JSON parsing
+- **TFT_eSPI** or similar for display
+- **ESP8266HTTPClient** for API requests
+- **SPIFFS** for storing weather icon bitmap files
+
 ## Possible Solutions
 
-### 1. Firmware Update (Recommended)
-Contact the manufacturer (56dz.com / 伍陆电子) about the firmware bug. The issue is likely in the HTTP/JSON parsing logic that runs after receiving a successful response.
+### 1. Serial Debugging (Most Definitive)
+Connect ESP8266 via USB to see actual crash message:
+```bash
+# Open Arduino Serial Monitor at 115200 baud
+# Look for:
+# - "Soft WDT reset" = code timeout/infinite loop
+# - "Exception (28)" = NULL pointer dereference
+# - "Exception (9)" = memory access violation
+```
 
-### 2. Flash Alternative Firmware
-If the device supports custom firmware (like Tasmota or ESPHome), flash alternative firmware that properly handles HTTP responses.
+### 2. Flash Fixed Firmware
+If you can access the source code from the repositories above:
+- Add null checks before accessing JSON fields
+- Increase `DynamicJsonDocument` buffer size
+- Add error handling for icon file loading
+- Add heap monitoring and fail-safe recovery
 
-### 3. Source Code Fix
-If source code is available, the bug is likely in:
-- JSON parser buffer allocation based on response
-- String processing that overflows buffers
-- Memory allocation that fails and crashes
-- Infinite loop in parsing logic
+### 3. Flash Alternative Firmware
+Replace with:
+- **Tasmota** with Berry scripting for weather display
+- **ESPHome** with custom components
+- **LVGL-based** custom firmware
 
-### 4. Keep Workaround
-Continue using the HTTP 503 workaround. The device will stay stable but won't display weather data.
+### 4. Contact Manufacturer
+Contact 56dz.com (伍陆电子) with findings and request firmware update.
+
+### 5. Keep HTTP 503 Workaround (Current Solution)
+Device stays stable but displays "service unavailable". This is the only working solution without firmware access.
 
 ## Technical Details
 
