@@ -1,0 +1,61 @@
+#!/bin/bash
+
+# Direct deployment script for Home Weather Map
+# Deploys from dev environment to remote server via SSH
+
+set -e
+
+# Load environment variables from .env file
+if [ -f .env ]; then
+    set -a
+    source .env
+    set +a
+else
+    echo "❌ Error: .env file not found"
+    echo "📝 Copy .env.example to .env and configure your deployment settings"
+    exit 1
+fi
+
+# Use environment variables
+TARGET="${DEPLOY_TARGET}"
+APP_NAME="homeweathermap"
+REMOTE_DEPLOY_DIR="${DEPLOY_DIR:-homeweathermap}"
+DEPLOY_PORT="${DEPLOY_PORT:-3002}"
+SSH_KEY="${DEPLOY_SSH_KEY:-/root/.ssh/id_rsa}"
+
+echo "🚀 Deploying Home Weather Map to ${TARGET}..."
+
+# Get git commit hash
+GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+echo "{\"version\":\"1.0.0\",\"commit\":\"${GIT_COMMIT}\",\"buildTime\":\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\"}" > version.json
+
+# Build locally first
+echo "📦 Building application..."
+bun run build
+
+# Create deployment archive
+echo "📦 Creating deployment package..."
+tar czf /tmp/${APP_NAME}.tar.gz \
+  --exclude='.git' \
+  --exclude='node_modules' \
+  --exclude='.bun' \
+  --exclude='.devcontainer' \
+  --exclude='.appcontainer' \
+  --exclude='.claude' \
+  --exclude='*.log' \
+  .
+
+# Transfer files to server
+echo "📤 Transferring files to ${TARGET}..."
+ssh -i ${SSH_KEY} ${TARGET} "mkdir -p ~/${REMOTE_DEPLOY_DIR}"
+scp -i ${SSH_KEY} /tmp/${APP_NAME}.tar.gz ${TARGET}:~/${REMOTE_DEPLOY_DIR}/
+
+# Deploy on server
+echo "🐳 Deploying with Docker (commit: ${GIT_COMMIT})..."
+ssh -i ${SSH_KEY} ${TARGET} "cd ~/${REMOTE_DEPLOY_DIR} && tar xzf ${APP_NAME}.tar.gz && rm ${APP_NAME}.tar.gz && (docker compose down 2>/dev/null || docker-compose down 2>/dev/null || true) && (docker compose up -d --build 2>/dev/null || docker-compose up -d --build) && (docker compose ps 2>/dev/null || docker-compose ps)"
+
+# Cleanup
+rm /tmp/${APP_NAME}.tar.gz
+
+echo "✅ Deployment complete!"
+echo "🌐 Application should be available at http://${TARGET#*@}:${DEPLOY_PORT}"

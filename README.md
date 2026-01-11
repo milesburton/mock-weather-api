@@ -38,21 +38,34 @@ A local OpenWeatherMap API emulator for development and testing. Provides realis
 
 ### Deployment
 
-#### Self-Hosted with Auto-Updates (Recommended)
+#### Direct Deployment via SSH (Recommended)
 
-Deploy to your own server with automatic updates from GitHub:
+Deploy directly to your server using the deployment script:
 
-```bash
-# Quick deployment (pulls latest code and rebuilds without cache)
-./deploy.sh
+1. **Configure deployment settings:**
+   ```bash
+   cp .env.example .env
+   # Edit .env and set:
+   # - DEPLOY_TARGET (e.g., user@192.168.1.xxx)
+   # - DEPLOY_DIR (deployment directory on remote server)
+   # - DEPLOY_PORT (port to expose on remote server)
+   ```
 
-# Set up automatic hourly updates (optional)
-sudo cp homeweathermap-update.service /etc/systemd/system/
-sudo cp homeweathermap-update.timer /etc/systemd/system/
-sudo systemctl enable --now homeweathermap-update.timer
-```
+2. **Deploy:**
+   ```bash
+   bash deploy-direct.sh
+   ```
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed self-hosting instructions.
+The script will:
+- Build the UI locally
+- Transfer files to your server via SSH
+- Build and start the Docker container on the remote server
+- Application will be available at `http://your-server:port`
+
+**Requirements:**
+- SSH access to target server
+- Docker installed on target server
+- SSH key authentication configured
 
 #### Docker (Manual Deployment)
 

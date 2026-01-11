@@ -8,6 +8,15 @@ import path from 'node:path';
 const __dirname = import.meta.dir;
 const distDir = path.join(__dirname, 'dist');
 
+const getVersion = async () => {
+  try {
+    const versionFile = await Bun.file(path.join(__dirname, 'version.json')).json();
+    return versionFile;
+  } catch {
+    return { version: '1.0.0', commit: 'unknown', buildTime: new Date().toISOString() };
+  }
+};
+
 const app = new Elysia()
   .use(logRequests())
   .use(swagger({
@@ -21,6 +30,7 @@ const app = new Elysia()
     }
   }))
   .use(weatherRouter)
+  .get('/api/version', () => getVersion())
   .get('/', () => Bun.file(path.join(distDir, 'index.html')))
   .get('/assets/*', ({ params }) => Bun.file(path.join(distDir, 'assets', params['*'])));
 

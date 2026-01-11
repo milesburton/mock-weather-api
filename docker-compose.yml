@@ -6,8 +6,9 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "3000:3000"
+      - "3002:3001"
     restart: unless-stopped
     environment:
       - NODE_ENV=production
+      - PORT=3001
     container_name: homeweathermap
