@@ -46,7 +46,7 @@ ssh -i ${SSH_KEY} ${TARGET} "docker run -d \
   --restart unless-stopped \
   -p 80:80 \
   -p 443:443 \
-  --network mockweatherapi_default \
+  --network homeweathermap_default \
   -v /tmp/selfsigned.crt:/etc/nginx/ssl/selfsigned.crt:ro \
   -v /tmp/selfsigned.key:/etc/nginx/ssl/selfsigned.key:ro \
   -v /tmp/nginx-weather.conf:/etc/nginx/nginx.conf:ro \

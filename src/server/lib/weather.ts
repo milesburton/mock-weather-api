@@ -5,12 +5,24 @@ export function generateQWeatherNow(query: Record<string, string | undefined>) {
   const temp = randomInt(15, 30);
   const feelsLike = temp + randomInt(-3, 3);
 
+  // Format timestamp with timezone offset like real QWeather API
+  // Uses +08:00 for China Standard Time (CST) to match real API format
+  const now = new Date();
+  const formatWithTimezone = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}+08:00`;
+  };
+
   return {
     code: "200",
-    updateTime: new Date().toISOString(),
+    updateTime: formatWithTimezone(now),
     fxLink: `http://hfx.link/${query.location || '101010100'}`,
     now: {
-      obsTime: new Date().toISOString(),
+      obsTime: formatWithTimezone(now),
       temp: temp.toString(),
       feelsLike: feelsLike.toString(),
       icon: "100",
@@ -27,7 +39,7 @@ export function generateQWeatherNow(query: Record<string, string | undefined>) {
       dew: randomInt(10, 20).toString()
     },
     refer: {
-      sources: ["QWeather"],
+      sources: ["QWeather", "NMC", "ECMWF"],
       license: ["QWeather Developers License"]
     }
   };
