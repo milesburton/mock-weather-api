@@ -59,3 +59,20 @@ rm /tmp/${APP_NAME}.tar.gz
 
 echo "✅ Deployment complete!"
 echo "🌐 Application should be available at http://${TARGET#*@}:${DEPLOY_PORT}"
+
+# Health check
+echo "🏥 Running health check..."
+sleep 3  # Give the server a moment to start
+for i in {1..5}; do
+  HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://${TARGET#*@}:${DEPLOY_PORT}/ 2>/dev/null || echo "000")
+  if [ "$HTTP_CODE" = "200" ]; then
+    echo "✅ Health check passed! Server is responding (HTTP $HTTP_CODE)"
+    exit 0
+  fi
+  echo "⏳ Attempt $i/5: HTTP $HTTP_CODE - waiting..."
+  sleep 2
+done
+
+echo "⚠️  Warning: Server may not be responding correctly (last status: HTTP $HTTP_CODE)"
+echo "📋 Check logs with: ssh ${TARGET} 'docker logs homeweathermap'"
+exit 1

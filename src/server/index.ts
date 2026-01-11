@@ -6,11 +6,13 @@ import { logRequests } from './lib/logger';
 import path from 'node:path';
 
 const __dirname = import.meta.dir;
-const distDir = path.join(__dirname, 'dist');
+// dist and version.json are at the project root (../../ from src/server/)
+const rootDir = path.join(__dirname, '..', '..');
+const distDir = path.join(rootDir, 'dist');
 
 const getVersion = async () => {
   try {
-    const versionFile = await Bun.file(path.join(__dirname, 'version.json')).json();
+    const versionFile = await Bun.file(path.join(rootDir, 'version.json')).json();
     return versionFile;
   } catch {
     return { version: '1.0.0', commit: 'unknown', buildTime: new Date().toISOString() };
