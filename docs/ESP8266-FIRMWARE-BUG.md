@@ -1,13 +1,19 @@
-# ESP8266 Weather Display Firmware Bug
+# ESP8266 Weather Display Firmware Bugs
 
-## Device Information
+This document describes firmware bugs found in multiple ESP8266-based weather display devices when connecting to this mock QWeather API.
+
+---
+
+## Device 1: 56dz.com Weather Clock
+
+### Device Information
 - **Model**: 56dz.com (伍陆电子) Chinese Weather Clock
 - **IP Address**: 192.168.1.130
 - **Firmware**: Likely based on "ESP8266 Mini TV / Desktop Weather Clock" projects
 - **Hardware**: ESP8266-based weather display
 - **Probable Source**: Variation of S-S-X Weather Clock or Luo Xiaobin (罗小彬) firmware from Bilibili Maker community
 
-## Bug Description
+### Bug Description
 
 The ESP8266 weather display firmware has a critical bug where it **crashes and reboots when receiving any HTTP 200 response** from the QWeather API endpoints, regardless of the JSON content.
 
@@ -38,6 +44,13 @@ The ESP8266 weather display firmware has a critical bug where it **crashes and r
    - Enabled gzip compression in nginx
    - Device sends accept-encoding headers correctly
    - Still crashes with HTTP 200
+
+6. ✅ **HTTP Transfer Encoding / Content-Length** - NOT the problem
+   - Captured ESP8266 request headers showing it prefers `identity` encoding and `connection: close`
+   - Modified backend to return explicit `Content-Length` and `Connection: close` headers
+   - Disabled nginx buffering to prevent chunked transfer encoding
+   - Still crashes with HTTP 200 regardless of transfer encoding method
+   - **Conclusion**: The crash occurs AFTER successful HTTP reception, during JSON parsing or display rendering
 
 ### Root Cause
 
@@ -85,6 +98,8 @@ When receiving HTTP 503 errors:
 
 ## Current Workaround
 
+**Strategy**: Force non-200 HTTP status to bypass the buggy success-path code in firmware.
+
 The nginx configuration returns HTTP 503 errors specifically for the ESP8266's IP address (192.168.1.130):
 
 ```nginx
@@ -94,7 +109,7 @@ map $remote_addr $is_esp8266 {
 }
 
 location /v7/weather/now {
-    if ($is_esp8266) {
+    if ($is_esp8266 = 1) {
         return 503 '{"code":"503","error":"Service temporarily unavailable"}';
     }
     # Proxy to backend for other clients
@@ -102,14 +117,18 @@ location /v7/weather/now {
 }
 
 location /v7/weather/3d {
-    if ($is_esp8266) {
+    if ($is_esp8266 = 1) {
         return 503 '{"code":"503","error":"Service temporarily unavailable"}';
     }
     proxy_pass http://mockweatherapi:3001;
 }
 ```
 
-This keeps the device stable but displays "service unavailable" on the screen.
+**Why this works**: The firmware has separate code paths for success vs error responses:
+- **HTTP 200 path**: Executes buggy code (JSON parse → icon load → display render → crash)
+- **Non-200 path**: Displays error message, no parsing/rendering → stable
+
+**Result**: Device stays stable, web interface accessible at http://192.168.1.130/, displays "service unavailable" on screen.
 
 ## Likely Root Cause (Based on Similar Projects)
 
@@ -130,15 +149,26 @@ void parseNowWeather(String payload) {
 }
 ```
 
-### Potential Failure Points:
+### Most Likely Failure Modes (Ordered by Probability):
 
-1. **NULL Pointer Dereference**: Code accesses JSON fields without null checks. If `doc["now"]` returns null, calling `.as<String>()` crashes.
+1. **Blocking Loop / Watchdog Timeout** (MOST LIKELY)
+   - Code waits for JSON fields, icon download, or SPIFFS file without calling `yield()`
+   - Watchdog timer (~8-10 seconds) triggers → reboot
+   - **Evidence**: Consistent 8-10 second reboot interval matches ESP8266 WDT
 
-2. **Heap Exhaustion**: The `DynamicJsonDocument` or `String` operations may fail memory allocation on the ESP8266's limited RAM (~80KB total, much less available).
+2. **Icon Asset Lookup Crash**
+   - Code uses `icon` value to load `.bmp` file from SPIFFS
+   - File doesn't exist or SPIFFS corrupted → NULL pointer
+   - Attempts to draw display with invalid buffer → crash
 
-3. **Icon File Lookup**: After parsing, code may try to load a `.bmp` icon file from SPIFFS using the icon code (e.g., "101"). If the file doesn't exist or SPIFFS is corrupted, it crashes.
+3. **ArduinoJson Error Not Checked**
+   - `deserializeJson()` fails but firmware doesn't check return code
+   - Code proceeds to dereference NULL fields → crash
+   - **Common pattern**: `doc["now"]["temp"].as<String>()` without null checks
 
-4. **Display Buffer Overflow**: Rendering the weather data to the TFT display may overflow buffers if strings are longer than expected.
+4. **UTF-8 Handling Bug** (LESS LIKELY)
+   - Firmware uses `char*` operations on multibyte UTF-8 strings (Chinese text)
+   - Buffer overflow or string termination issues → crash
 
 ## Source Code References
 
@@ -153,6 +183,36 @@ These projects typically use:
 - **TFT_eSPI** or similar for display
 - **ESP8266HTTPClient** for API requests
 - **SPIFFS** for storing weather icon bitmap files
+
+## Recommended Next Steps (No Serial/Firmware Required)
+
+If investigating further, test these in order to isolate the failure subsystem:
+
+### Test 1: Empty Body with HTTP 200
+```nginx
+return 200 '';
+# Headers: Content-Length: 0
+```
+**Expected**: If device still reboots → Bug is NOT in JSON parsing, it's in post-success work (display refresh, icon fetch, etc.)
+
+### Test 2: Valid JSON with Safe Icon Code
+```json
+{"code":"200","now":{"temp":"25","icon":"100","text":"Sunny"}}
+```
+**Expected**: If stable → Bug is in UTF-8 handling or specific icon codes. If crashes → Bug is in JSON parsing/rendering.
+
+### Test 3: Malformed JSON with HTTP 200
+```nginx
+return 200 '{';
+# Headers: Content-Length: 1
+```
+**Expected**: If reboots → Firmware doesn't check `deserializeJson()` error codes before dereferencing fields.
+
+These three tests pinpoint whether the crash is:
+- **Display/Icon subsystem** (Test 1 fails)
+- **UTF-8 or specific data values** (Test 2 works, others fail)
+- **JSON error handling** (Test 3 fails)
+- **Blocking loop/Watchdog** (All fail with ~8-10s reboot interval)
 
 ## Possible Solutions
 
@@ -209,8 +269,149 @@ QWeather API v7 format with:
 - [setup-nginx-ssl.sh](../setup-nginx-ssl.sh) - SSL proxy setup script
 - [src/server/lib/weather.ts](../src/server/lib/weather.ts) - QWeather response generation
 
-## Date Discovered
+### Date Discovered
 2026-01-11
 
+---
+
+## Device 2: ESP8266 Weather Clock (Different Firmware)
+
+### Device Information
+- **Model**: Unknown Chinese Weather Clock
+- **IP Address**: 192.168.1.199
+- **Hardware**: ESP8266-based weather display
+- **User-Agent**: `ESP8266HTTPClient`
+
+### Bug Description
+
+This device has a **different bug** than Device 1. It crashes when receiving **any JSON content** in the response body, but remains stable with an empty HTTP 200 response.
+
+### What We Tested
+
+| Test | Response | Size | Result |
+|------|----------|------|--------|
+| Empty body | `Content-Length: 0` | 0 bytes | ✅ STABLE |
+| Empty JSON | `{}` | 2 bytes | ❌ CRASH |
+| Just code | `{"code":"200"}` | 14 bytes | ❌ CRASH |
+| code + now.temp | `{"code":"200","now":{"temp":"25"}}` | 34 bytes | ❌ CRASH |
+| 4 fields | temp, icon, text, humidity | 78 bytes | ❌ CRASH |
+| Complete ASCII | All fields with ASCII text | 408 bytes | ❌ CRASH |
+| Complete Chinese | All fields with Chinese text | 413 bytes | ❌ CRASH |
+| Malformed JSON | `{` | 1 byte | ❌ CRASH |
+| QWeather error | `{"code":"401","error":"..."}` | 40 bytes | ❌ CRASH |
+
+### Root Cause
+
+Unlike Device 1 (which crashes on any HTTP 200), this device:
+- ✅ Handles HTTP 200 responses correctly
+- ❌ Crashes when **any JSON content** is present (even 2-byte `{}`)
+- ✅ Stable with empty body (0 bytes)
+
+The firmware likely does:
+```cpp
+if (httpCode == 200 && payload.length() > 0) {
+    deserializeJson(doc, payload);  // May succeed or fail
+    temp = doc["now"]["temp"];      // CRASH: no null check, dereferences NULL
+}
+```
+
+### Behavior Pattern
+
+**Crashing (any JSON content):**
+- Requests only `/v7/weather/now` every ~8-10 seconds
+- Does not proceed to `/v7/weather/3d`
+- Web interface inaccessible
+
+**Stable (empty body):**
+- Alternates between `/v7/weather/now` and `/v7/weather/3d`
+- Requests every ~10 seconds
+- Web interface accessible at http://192.168.1.199/
+
+### Current Workaround
+
+Backend returns empty body for ESP8266 clients:
+
+```typescript
+// src/server/api/weather.ts
+if (userAgent.includes('ESP8266HTTPClient')) {
+  return new Response('', {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Length': '0'
+    }
+  });
+}
+```
+
+**Result**: Device stays stable but displays no weather data. This is the only working solution without firmware modifications.
+
+### Key Difference from Device 1
+
+| Aspect | Device 1 (192.168.1.130) | Device 2 (192.168.1.199) |
+|--------|--------------------------|--------------------------|
+| Crash trigger | Any HTTP 200 response | Any JSON content |
+| Stable with | HTTP 503 error | Empty body (0 bytes) |
+| Can display data | No | No |
+| Workaround location | nginx (returns 503) | Backend (returns empty) |
+
+### Date Discovered
+2026-01-12
+
+---
+
+## Device 3: TJ-56-654 Weather Clock Kit
+
+### Device Information
+- **Model**: TJ-56-654 Weather Clock Kit (variant)
+- **IP Address**: 192.168.1.190
+- **Hardware**: ESP8266-based weather display
+- **User-Agent**: `ESP8266HTTPClient`
+
+### Bug Description
+
+Device 3 exhibits the **same bug as Device 2** - crashes on any JSON content but stable with empty body.
+
+### Test Results
+
+| Test | Result |
+|------|--------|
+| Full QWeather response | ❌ CRASH |
+| Empty body (0 bytes) | ✅ STABLE |
+| `{"code":"200"}` (14 bytes) | ❌ CRASH |
+
+### Workaround
+
+Same as Device 2 - backend returns empty body for ESP8266 clients.
+
+### Date Discovered
+2026-01-12
+
+---
+
+## Summary
+
+All three devices are variants of the **TJ-56-654 Weather Clock Kit** and have firmware bugs that prevent them from displaying weather data from this mock API:
+
+| Device | IP | Crash Trigger | Workaround | Can Display Data |
+|--------|-----|---------------|------------|------------------|
+| Device 1 | 192.168.1.130 | Any HTTP 200 | nginx returns 503 | No |
+| Device 2 | 192.168.1.199 | Any JSON content | Backend returns empty | No |
+| Device 3 | 192.168.1.190 | Any JSON content | Backend returns empty | No |
+
+### Bug Categories
+
+1. **Device 1**: Crashes on HTTP 200 success path (likely icon/display rendering bug or different firmware version)
+2. **Devices 2 & 3**: Crash on any JSON parsing attempt (likely NULL pointer dereference in ArduinoJson handling)
+
+### Next Steps
+
+Without serial debugging or firmware source code, these issues cannot be fixed. Options:
+1. **Wait for debugger** to capture crash logs via serial console
+2. **Reflash with working firmware** once alternative firmware is identified
+3. **Contact manufacturer** (TJ-56-654 / 56dz.com) for firmware update
+
+The current workarounds keep all devices stable but non-functional for weather display.
+
 ## Investigated By
-Debugging session with Claude Sonnet 4.5
+Debugging sessions with Claude Code (2026-01-11 to 2026-01-12)

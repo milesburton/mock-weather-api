@@ -16,8 +16,19 @@ export const weatherRouter = new Elysia()
       lang: t.Optional(t.String())
     })
   })
-  .get('/v7/weather/now', ({ query }) => {
+  .get('/v7/weather/now', ({ query, request }) => {
     // Emulate QWeather API v7 current weather endpoint
+    const userAgent = request.headers.get('user-agent') || '';
+
+    // ESP8266 workaround: Return empty body - devices crash on ANY JSON content
+    // Tested on Device 2 (192.168.1.199) and Device 3 (192.168.1.190)
+    if (userAgent.includes('ESP8266HTTPClient')) {
+      return new Response('', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'Content-Length': '0' }
+      });
+    }
+
     return generateQWeatherNow(query);
   }, {
     query: t.Object({
@@ -63,8 +74,18 @@ export const weatherRouter = new Elysia()
       lang: t.Optional(t.String())
     })
   })
-  .get('/v7/weather/3d', ({ query }) => {
+  .get('/v7/weather/3d', ({ query, request }) => {
     // Emulate QWeather API v7 3-day forecast endpoint
+    const userAgent = request.headers.get('user-agent') || '';
+
+    // ESP8266 workaround: Return empty body - devices crash on ANY JSON content
+    if (userAgent.includes('ESP8266HTTPClient')) {
+      return new Response('', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'Content-Length': '0' }
+      });
+    }
+
     return generateQWeather3d(query);
   }, {
     query: t.Object({
