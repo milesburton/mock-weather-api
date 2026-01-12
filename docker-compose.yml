@@ -12,3 +12,11 @@ services:
       - NODE_ENV=production
       - PORT=3001
     container_name: mockweatherapi
+    networks:
+      - default
+      - nginx-proxy
+
+networks:
+  nginx-proxy:
+    external: true
+    name: homeweathermap_default
