@@ -1,4 +1,4 @@
-# Copilot Instructions for homeweathermap
+# Copilot Instructions for Mock Weather API
 
 - Use Bun and TypeScript for all backend and API code.
 - Use Biome for linting and formatting (not ESLint).

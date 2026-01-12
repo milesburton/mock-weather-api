@@ -19,4 +19,4 @@ services:
 networks:
   nginx-proxy:
     external: true
-    name: homeweathermap_default
+    name: nginx-proxy-network

@@ -1,5 +1,5 @@
 {
-  "name": "homeweathermap-app",
+  "name": "mock-weather-api",
   "image": "oven/bun:1.3",
   "entry": "index.ts",
   "runtime": "bun",
