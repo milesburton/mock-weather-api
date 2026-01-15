@@ -17,6 +17,8 @@ If you own a **56dz.com / TJ-56-654 weather clock** or similar ESP8266 weather d
 
 **The Solution**: Return empty HTTP 200 response (0 bytes) - device displays "no_init" error but stays stable.
 
+**🧪 EXPERIMENTAL**: Testing if minimal complete JSON structures work! See [EXPERIMENTAL-MINIMAL-JSON.md](docs/EXPERIMENTAL-MINIMAL-JSON.md)
+
 **Why It Exists**: Firmware only tested with real QWeather API (large responses), never tested error conditions or small responses.
 
 ---
@@ -75,6 +77,21 @@ Read these in order:
 1. **[Quick Reference](#quick-reference-error-behavior)** (below) - 2 min read
 2. **[docs/WHY-THIS-BUG-EXISTS.md](../docs/WHY-THIS-BUG-EXISTS.md)** - 10 min read
 3. **[docs/FIRMWARE-ANALYSIS.md](../docs/FIRMWARE-ANALYSIS.md)** - 20 min read (complete technical analysis)
+
+### 🧪 If You Want to Try Minimal JSON (EXPERIMENTAL)
+
+We're testing if smaller, COMPLETE JSON structures can work:
+
+**Hypothesis**: Maybe it's not about SIZE but about JSON STRUCTURE completeness!
+
+**Read**: [docs/EXPERIMENTAL-MINIMAL-JSON.md](docs/EXPERIMENTAL-MINIMAL-JSON.md) for full details
+
+**Test Modes**: Add `?test=1` through `?test=7` parameter to try different minimal responses
+- Test 4 (47 bytes): `{"code":"200","now":{"temp":"25","text":"晴"}}` ⭐ Best bet
+- Test 7 (111 bytes): Full minimal with all display fields
+- Still 74% smaller than full response!
+
+**Status**: Ready for physical device testing
 
 ### If You Want to Extract Your Own Firmware
 
