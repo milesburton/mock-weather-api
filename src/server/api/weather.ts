@@ -20,10 +20,11 @@ export const weatherRouter = new Elysia()
     // Emulate QWeather API v7 current weather endpoint
     const userAgent = request.headers.get('user-agent') || '';
 
-    // EXPERIMENTAL: Try minimal valid JSON for ESP8266
+    // EXPERIMENTAL: Progressive testing to find ESP8266 limits
+    // Starting with test=1 (minimal JSON) and working up to find what works
     if (userAgent.includes('ESP8266HTTPClient')) {
       // Check for test mode in query params
-      const testMode = query.test || '0';
+      const testMode = query.test || '1';
 
       // Test different minimal responses to find what works
       switch (testMode) {

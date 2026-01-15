@@ -178,9 +178,21 @@ describe('QWeather API v7 Endpoints', () => {
   });
 
   describe('ESP8266 Device Handling', () => {
-    it('should return empty body for ESP8266HTTPClient user-agent on /now', async () => {
+    it('should return test=1 (minimal JSON) by default for ESP8266HTTPClient on /now', async () => {
       const response = await app.handle(
         new Request('http://localhost/v7/weather/now?location=2643743', {
+          headers: { 'User-Agent': 'ESP8266HTTPClient/1.0' }
+        })
+      );
+
+      expect(response.status).toBe(200);
+      const data = await response.json();
+      expect(data).toEqual({ code: "200" });
+    });
+
+    it('should return empty body for ESP8266HTTPClient when test=0', async () => {
+      const response = await app.handle(
+        new Request('http://localhost/v7/weather/now?location=2643743&test=0', {
           headers: { 'User-Agent': 'ESP8266HTTPClient/1.0' }
         })
       );
