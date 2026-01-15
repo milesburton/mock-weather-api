@@ -18,17 +18,63 @@ export const weatherRouter = new Elysia()
   })
   .get('/v7/weather/now', ({ query, request }) => {
     // Emulate QWeather API v7 current weather endpoint
-    // PRODUCTION: Return empty body (0 bytes) for ESP8266 - Only stable response
     const userAgent = request.headers.get('user-agent') || '';
 
+    // EXPERIMENTAL: Try minimal valid JSON for ESP8266
     if (userAgent.includes('ESP8266HTTPClient')) {
-      return new Response('', {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Content-Length': '0'
-        }
-      });
+      // Check for test mode in query params
+      const testMode = query.test || '0';
+
+      // Test different minimal responses to find what works
+      switch (testMode) {
+        case '1': // Ultra minimal - just code
+          return { code: "200" };
+
+        case '2': // Minimal with empty now object
+          return { code: "200", now: {} };
+
+        case '3': // Minimal with temp only
+          return { code: "200", now: { temp: "25" } };
+
+        case '4': // Minimal with temp and text
+          return { code: "200", now: { temp: "25", text: "晴" } };
+
+        case '5': // Add icon
+          return { code: "200", now: { temp: "25", text: "晴", icon: "100" } };
+
+        case '6': // Add more fields incrementally
+          return {
+            code: "200",
+            now: {
+              temp: "25",
+              text: "晴",
+              icon: "100",
+              humidity: "60"
+            }
+          };
+
+        case '7': // Even more complete
+          return {
+            code: "200",
+            now: {
+              temp: "25",
+              text: "晴",
+              icon: "100",
+              humidity: "60",
+              windDir: "东风",
+              windScale: "2"
+            }
+          };
+
+        default: // Stable empty response
+          return new Response('', {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Content-Length': '0'
+            }
+          });
+      }
     }
 
     // Return full weather data for normal clients
@@ -38,7 +84,8 @@ export const weatherRouter = new Elysia()
       location: t.Optional(t.String()), // city ID or coordinates
       key: t.Optional(t.String()), // API key
       unit: t.Optional(t.String()), // m (metric) or i (imperial)
-      lang: t.Optional(t.String()) // language code
+      lang: t.Optional(t.String()), // language code
+      test: t.Optional(t.String()) // ESP8266 test mode (0-7)
     })
   })
   .get('/v7/weather/now-minimal', ({ query }) => {
