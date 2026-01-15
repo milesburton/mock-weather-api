@@ -2,6 +2,33 @@
 
 A lightweight mock weather API server for local development and testing. Supports both OpenWeatherMap and QWeather (HeWeather) API formats, perfect for developing weather applications without hitting rate limits or requiring internet connectivity.
 
+---
+
+## 🎉 ESP8266 Weather Clock Investigation (2026-01-15)
+
+**If you own a 56dz.com / TJ-56-654 weather clock or similar ESP8266 device that keeps crashing**, we've documented the complete investigation, root cause, and solution!
+
+### Quick Fix (5 minutes)
+Your device crashes due to a firmware memory allocation bug. **Return empty HTTP 200 response (0 bytes)** from your API - device will show "no_init" error but stay stable.
+
+### Complete Investigation
+- **📁 [artifacts/](artifacts/)** - Firmware binary (1MB), strings, analysis, dump script
+- **📚 [SEARCHABLE-INDEX.md](artifacts/SEARCHABLE-INDEX.md)** - All error messages, device IDs, search terms
+- **🔬 [FIRMWARE-ANALYSIS.md](artifacts/analysis/FIRMWARE-ANALYSIS.md)** - Complete technical analysis
+- **🎯 [MISSION-ACCOMPLISHED.md](artifacts/analysis/MISSION-ACCOMPLISHED.md)** - Investigation summary
+
+**Time saved**: ~12-16 hours of debugging!
+
+**Key findings**:
+- ✅ Firmware extracted (MD5: `81cdbb6648a330fa36459397826df653`)
+- ✅ Root cause: `DynamicJsonDocument(2048)` allocation fails after WiFi/TLS init
+- ✅ Only 0-byte response is stable (special case in firmware)
+- ✅ All error strings confirmed: `"ERROR: no avali size!"` (typo!), `"ERROR: file too small"`, `"ERROR: memory"`
+
+**Search terms that led you here?** Please open an issue to help improve searchability!
+
+---
+
 ## Why Use This?
 
 - **No API keys needed** - Start developing immediately without signing up for weather API services

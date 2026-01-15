@@ -26,7 +26,7 @@ CERT_EXISTS=$(ssh -i ${SSH_KEY} ${TARGET} "test -f /tmp/selfsigned.crt && echo '
 
 if [ "$CERT_EXISTS" = "no" ]; then
     echo "🔑 Generating self-signed SSL certificate..."
-    ssh -i ${SSH_KEY} ${TARGET} "sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /tmp/selfsigned.key -out /tmp/selfsigned.crt -subj '/CN=192.168.1.245'"
+    ssh -i ${SSH_KEY} ${TARGET} "sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /tmp/selfsigned.key -out /tmp/selfsigned.crt -subj '/CN=192.168.1.200'"
 else
     echo "✅ SSL certificates already exist"
 fi
