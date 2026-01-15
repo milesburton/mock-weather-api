@@ -411,7 +411,7 @@ We've found the solution if:
 
 ## Related Documentation
 
-- [ESP8266-TEST-GUIDE.md](../../ESP8266-TEST-GUIDE.md) - Quick testing instructions
+- [ESP8266-TEST-GUIDE.md](../ESP8266-TEST-GUIDE.md) - Quick testing instructions
 - [FIRMWARE-ANALYSIS.md](../analysis/FIRMWARE-ANALYSIS.md) - Complete firmware analysis
 - [CRASH-ANALYSIS-DEVICE-190.md](CRASH-ANALYSIS-DEVICE-190.md) - Original crash investigation
 - [WHY-THIS-BUG-EXISTS.md](../analysis/WHY-THIS-BUG-EXISTS.md) - Root cause explanation
