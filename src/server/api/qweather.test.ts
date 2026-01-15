@@ -235,6 +235,40 @@ describe('QWeather API v7 Endpoints', () => {
     });
   });
 
+  describe('ESP8266 Experimental Test Modes', () => {
+    it('should support test parameter for ESP8266 (test=4 example)', async () => {
+      const response = await app.handle(
+        new Request('http://localhost/v7/weather/now?test=4', {
+          headers: { 'User-Agent': 'ESP8266HTTPClient/1.0' }
+        })
+      );
+      const data = await response.json();
+
+      expect(response.status).toBe(200);
+      expect(data).toHaveProperty('code', '200');
+      expect(data).toHaveProperty('now');
+      expect(data.now).toHaveProperty('temp');
+      expect(data.now).toHaveProperty('text');
+    });
+
+    it('should ignore test parameter for non-ESP8266 clients', async () => {
+      const response = await app.handle(
+        new Request('http://localhost/v7/weather/now?test=4', {
+          headers: { 'User-Agent': 'Mozilla/5.0' }
+        })
+      );
+      const data = await response.json();
+
+      expect(response.status).toBe(200);
+      // Should return full weather data, not minimal test response
+      expect(data).toHaveProperty('updateTime');
+      expect(data).toHaveProperty('fxLink');
+      expect(data).toHaveProperty('refer');
+      expect(data.now).toHaveProperty('obsTime');
+      expect(data.now).toHaveProperty('wind360');
+    });
+  });
+
   describe('QWeather API Integration', () => {
     it('should handle weather station request pattern', async () => {
       const nowResponse = await app.handle(
