@@ -85,6 +85,16 @@ if (deviceIP === '192.168.1.XXX') {
 
 ## What to Watch For
 
+### ⚠️ Serial Monitor Warning
+
+**Do NOT listen to the serial port for more than 30 seconds.** The connection may not close properly. Always use timeout-based captures:
+
+```bash
+# Safe serial capture (max 30 seconds)
+stty -F /dev/ttyUSB0 115200 raw -echo && timeout 30 cat /dev/ttyUSB0 > /tmp/esp8266-output.txt 2>&1 || true
+cat /tmp/esp8266-output.txt
+```
+
 ### Serial Monitor (if connected)
 Look for these messages:
 - `After fetch, buffer size=XX` - Shows it received the response

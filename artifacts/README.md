@@ -93,6 +93,21 @@ We're testing if smaller, COMPLETE JSON structures can work:
 
 **Status**: Ready for physical device testing
 
+### Environment Configuration
+
+Server connection details are stored in `.env` at the project root:
+
+```bash
+# Copy .env.example to .env
+cp .env.example .env
+
+# Key settings:
+DEPLOY_TARGET=user@your-server-ip  # API server
+DEPLOY_PORT=8000
+```
+
+The mock weather API runs on **your-server-ip:8000**. Configure ESP8266 devices to point to this server.
+
 ### If You Want to Extract Your Own Firmware
 
 ```bash
@@ -109,6 +124,15 @@ chmod +x dump-firmware-chunked.sh
 # - Retry up to 5 times per chunk on failure
 # - Assemble into complete 1MB binary
 # - Takes ~8 minutes
+```
+
+### ⚠️ Serial Port Warning
+
+**Do NOT listen to the serial port for more than 30 seconds.** The connection may not close properly, requiring manual intervention. Always use timeout-based serial captures:
+
+```bash
+# Safe serial capture (max 30 seconds)
+stty -F /dev/ttyUSB0 115200 raw -echo && timeout 30 cat /dev/ttyUSB0 > /tmp/esp8266-output.txt 2>&1 || true
 ```
 
 ---

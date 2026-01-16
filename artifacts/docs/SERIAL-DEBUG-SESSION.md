@@ -120,20 +120,25 @@ Use ESP8266 exception decoder to map memory addresses to function names:
 ls -la /dev/ttyUSB*
 ```
 
+### ⚠️ IMPORTANT: Serial Port Timeout Warning
+
+**Do NOT listen to the serial port for more than 30 seconds.** The serial connection may not close properly, requiring manual intervention or device reset. Always use explicit timeouts when capturing serial output.
+
 ### Capture Serial Output (with timeout)
 ```bash
-# Short capture (8 seconds)
+# Short capture (8 seconds) - RECOMMENDED
 stty -F /dev/ttyUSB0 115200 raw -echo && timeout 8 cat /dev/ttyUSB0 > /tmp/esp8266-output.txt 2>&1 || true
 cat /tmp/esp8266-output.txt
 
-# Long capture (30 seconds for full crash cycle)
+# Maximum safe capture (30 seconds) - DO NOT EXCEED
 stty -F /dev/ttyUSB0 115200 raw -echo && timeout 30 cat /dev/ttyUSB0 > /tmp/esp8266-output.txt 2>&1 || true
 cat /tmp/esp8266-output.txt
 ```
 
-### Continuous Monitoring (manual stop with Ctrl+C)
+### Continuous Monitoring (NOT RECOMMENDED)
 ```bash
-stty -F /dev/ttyUSB0 115200 raw -echo && cat /dev/ttyUSB0 | tee /tmp/esp8266-live.log
+# WARNING: This may not close properly! Use timeout-based captures instead.
+# stty -F /dev/ttyUSB0 115200 raw -echo && cat /dev/ttyUSB0 | tee /tmp/esp8266-live.log
 ```
 
 ---

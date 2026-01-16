@@ -21,11 +21,22 @@ These files were used to:
 3. Isolate device-specific behavior through IP-based routing
 4. Validate the empty body workaround that ultimately solved the crash issue
 
+## Configuration
+
+Server connection details are stored in the `.env` file at the project root. Copy `.env.example` to `.env` and configure:
+
+```bash
+# .env
+DEPLOY_TARGET=user@your-server-ip  # API server
+DEPLOY_DIR=mock-weather-api
+DEPLOY_PORT=8000
+APP_NAME=mock-weather-api
+```
+
+The API server runs on **your-server-ip**. ESP8266 devices should be configured to point to this server.
+
 ## Note
 
-IP addresses and usernames in these files have been sanitized for public release. Original values were:
-- Device IPs: 192.168.1.100-102 (sanitized examples)
-- API server: 192.168.1.200 (sanitized example)
-- Username: user (sanitized)
+IP addresses and usernames in example configurations have been sanitized. See `.env` for actual values.
 
 See [../docs/ESP8266-FIRMWARE-BUG.md](../docs/ESP8266-FIRMWARE-BUG.md) for full investigation details.

@@ -147,6 +147,21 @@ Status: ✅ STABLE - Device shows "no_init"
 
 ### Setup
 
+**0. Configure Environment**
+
+Server connection details are stored in `.env`. The API server is at **your-server-ip**:
+
+```bash
+# Copy .env.example to .env and verify settings
+cp .env.example .env
+
+# .env contents:
+DEPLOY_TARGET=user@your-server-ip
+DEPLOY_DIR=mock-weather-api
+DEPLOY_PORT=8000
+APP_NAME=mock-weather-api
+```
+
 **1. Deploy the API**
 ```bash
 # Local development
