@@ -18,3 +18,11 @@ dist/
 .DS_Store
 Thumbs.db
 coverage/
+# Deployment metadata
+version.json
+
+# ESP8266 Investigation Artifacts
+# Note: We WANT to commit the firmware binary and analysis
+# Uncomment below if you want to exclude them:
+# artifacts/firmware/*.bin
+# esp8266-firmware-backup.bin

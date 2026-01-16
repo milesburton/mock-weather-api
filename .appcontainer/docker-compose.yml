@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  mockweatherapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${DEPLOY_PORT:-8000}:3001"
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+    container_name: mockweatherapi
+    networks:
+      - default
+      - nginx-proxy
+
+networks:
+  nginx-proxy:
+    external: true
+    name: nginx-proxy-network

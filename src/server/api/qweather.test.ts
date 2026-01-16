@@ -177,6 +177,110 @@ describe('QWeather API v7 Endpoints', () => {
     });
   });
 
+  describe('ESP8266 Device Handling', () => {
+    it('should return test=1 (minimal JSON) by default for ESP8266HTTPClient on /now', async () => {
+      const response = await app.handle(
+        new Request('http://localhost/v7/weather/now?location=2643743', {
+          headers: { 'User-Agent': 'ESP8266HTTPClient/1.0' }
+        })
+      );
+
+      expect(response.status).toBe(200);
+      const data = await response.json();
+      expect(data).toEqual({ code: "200" });
+    });
+
+    it('should return empty body for ESP8266HTTPClient when test=0', async () => {
+      const response = await app.handle(
+        new Request('http://localhost/v7/weather/now?location=2643743&test=0', {
+          headers: { 'User-Agent': 'ESP8266HTTPClient/1.0' }
+        })
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Content-Type')).toBe('application/json; charset=utf-8');
+      expect(response.headers.get('Content-Length')).toBe('0');
+
+      const text = await response.text();
+      expect(text).toBe('');
+    });
+
+    it('should return JSON data for non-ESP8266 clients on /now', async () => {
+      const response = await app.handle(
+        new Request('http://localhost/v7/weather/now?location=2643743', {
+          headers: { 'User-Agent': 'Mozilla/5.0' }
+        })
+      );
+      const data = await response.json();
+
+      expect(response.status).toBe(200);
+      expect(data).toHaveProperty('code', '200');
+    });
+
+    it('should return empty body for ESP8266HTTPClient on /3d', async () => {
+      const response = await app.handle(
+        new Request('http://localhost/v7/weather/3d?location=2643743', {
+          headers: { 'User-Agent': 'ESP8266HTTPClient/1.0' }
+        })
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Content-Type')).toBe('application/json; charset=utf-8');
+      expect(response.headers.get('Content-Length')).toBe('0');
+
+      const text = await response.text();
+      expect(text).toBe('');
+    });
+
+    it('should return full data for non-ESP8266 clients on /3d', async () => {
+      const response = await app.handle(
+        new Request('http://localhost/v7/weather/3d?location=2643743', {
+          headers: { 'User-Agent': 'Mozilla/5.0' }
+        })
+      );
+      const data = await response.json();
+
+      expect(response.status).toBe(200);
+      expect(data).toHaveProperty('code', '200');
+      expect(data).toHaveProperty('daily');
+      expect(data.daily.length).toBe(3);
+    });
+  });
+
+  describe('ESP8266 Experimental Test Modes', () => {
+    it('should support test parameter for ESP8266 (test=4 example)', async () => {
+      const response = await app.handle(
+        new Request('http://localhost/v7/weather/now?test=4', {
+          headers: { 'User-Agent': 'ESP8266HTTPClient/1.0' }
+        })
+      );
+      const data = await response.json();
+
+      expect(response.status).toBe(200);
+      expect(data).toHaveProperty('code', '200');
+      expect(data).toHaveProperty('now');
+      expect(data.now).toHaveProperty('temp');
+      expect(data.now).toHaveProperty('text');
+    });
+
+    it('should ignore test parameter for non-ESP8266 clients', async () => {
+      const response = await app.handle(
+        new Request('http://localhost/v7/weather/now?test=4', {
+          headers: { 'User-Agent': 'Mozilla/5.0' }
+        })
+      );
+      const data = await response.json();
+
+      expect(response.status).toBe(200);
+      // Should return full weather data, not minimal test response
+      expect(data).toHaveProperty('updateTime');
+      expect(data).toHaveProperty('fxLink');
+      expect(data).toHaveProperty('refer');
+      expect(data.now).toHaveProperty('obsTime');
+      expect(data.now).toHaveProperty('wind360');
+    });
+  });
+
   describe('QWeather API Integration', () => {
     it('should handle weather station request pattern', async () => {
       const nowResponse = await app.handle(
